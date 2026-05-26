@@ -1,13 +1,12 @@
-FROM python:3.11-slim
+FROM python:3.9-slim
 
 WORKDIR /app
 
-COPY . /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-RUN pip install -r requirements.txt
+COPY . .
 
-EXPOSE 5002 
-
-# 5002 this is for local dev
+EXPOSE 5002
 
 CMD ["python", "app.py"]

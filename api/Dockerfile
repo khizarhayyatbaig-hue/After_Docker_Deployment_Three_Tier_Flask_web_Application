@@ -1,22 +1,25 @@
-FROM python:3.11-slim
+# 1. Base Image select karein (Python ka chota version)
+FROM python:3.9-slim
 
-WORKDIR /api
-
-# install required packages for system --> MUST RUN THIS FOR THIS TO WORK!
-RUN apt-get update \
-    && apt-get upgrade -y \
-    && apt-get install -y gcc default-libmysqlclient-dev pkg-config \
+# 2. MySQL client ke liye zaroori system libraries install karein
+RUN apt-get update && apt-get install -y \
+    default-libmysqlclient-dev \
+    build-essential \
+    pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy the Python dependencies file first to leverage Docker cache layers
-COPY requirements.txt ./
+# 3. Container ke andar folder banayein
+WORKDIR /app
 
-COPY . .
-
-# RUN pip install mysqlclient - already in the requirements.txt
-
+# 4. Requirements file copy karein aur install karein
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# 5. Sara code copy karein
+COPY . .
+
+# 6. Port define karein
 EXPOSE 5001
 
+# 7. App chalane ki command
 CMD ["python", "api.py"]
